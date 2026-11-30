@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class PlayerHealth : MonoBehaviour
@@ -10,6 +9,8 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("Componente de UI")]
     public Image healthBarFill;
+
+    private bool isDead;
 
     private void Start()
     {
@@ -40,6 +41,12 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
-        SceneManager.LoadScene("Derrota");
+        if (isDead)
+        {
+            return;
+        }
+
+        isDead = true;
+        StateGameplay.Instance.RegisterPlayerDeath();
     }
 }

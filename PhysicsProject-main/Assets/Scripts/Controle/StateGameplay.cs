@@ -1,9 +1,22 @@
+using System.Threading.Tasks;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Leaderboards;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class StateGameplay : MonoBehaviour
 {
     public static StateGameplay Instance;
+
+    [SerializeField] private string killsLeaderboardId = "tank-kills";
+    [SerializeField] private string deathsLeaderboardId = "tank-deaths";
+
+    private const int KillsToWin = 4;
+    private int totalTankKills;
+    private int playerDeaths;
+    private bool isFinishingMatch;
+
     private void Awake()
     {
         if(Instance == null)
@@ -11,16 +24,73 @@ public class StateGameplay : MonoBehaviour
             Instance = this;
         }
     }
-    public string SceneName = "Resultado";
-    int TotalDeathTanks = 0;
 
-    public void IncreadeDeathTanks(int amont)
+    public string SceneName = "Resultado";
+
+    public void RegisterTankKill()
     {
-        TotalDeathTanks += amont;
-        if( TotalDeathTanks >= 4)
+        if (isFinishingMatch)
         {
-            SceneManager.LoadScene(SceneName);
+            return;
+        }
+
+        totalTankKills++;
+        if (totalTankKills >= KillsToWin)
+        {
+            FinishMatch(SceneName);
         }
     }
 
+    public void RegisterPlayerDeath()
+    {
+        if (isFinishingMatch)
+        {
+            return;
+        }
+
+        playerDeaths++;
+        FinishMatch("Derrota");
+    }
+
+    private async void FinishMatch(string resultScene)
+    {
+        if (isFinishingMatch)
+        {
+            return;
+        }
+
+        isFinishingMatch = true;
+
+        try
+        {
+            await EnsureAuthenticatedAsync();
+            await LeaderboardsService.Instance.AddPlayerScoreAsync(killsLeaderboardId, totalTankKills);
+            await LeaderboardsService.Instance.AddPlayerScoreAsync(deathsLeaderboardId, playerDeaths);
+        }
+        catch (AuthenticationException exception)
+        {
+            Debug.LogException(exception);
+        }
+        catch (RequestFailedException exception)
+        {
+            Debug.LogException(exception);
+        }
+        finally
+        {
+            SceneManager.LoadScene(resultScene);
+        }
+    }
+
+    private static async Task EnsureAuthenticatedAsync()
+    {
+        if (UnityServices.State != ServicesInitializationState.Initialized)
+        {
+            await UnityServices.InitializeAsync();
+        }
+
+        if (!AuthenticationService.Instance.IsSignedIn)
+        {
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+    }
 }

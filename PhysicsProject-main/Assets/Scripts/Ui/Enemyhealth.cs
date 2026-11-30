@@ -10,6 +10,8 @@ public class EnemyHealth : MonoBehaviour
     [Header("Componente de UI")]
     public Image healthBarFill;
 
+    private bool isDead;
+
     private void Start()
     {
         currentHealth = maxHealth;
@@ -39,7 +41,13 @@ public class EnemyHealth : MonoBehaviour
 
     private void Die()
     {
-        StateGameplay.Instance.IncreadeDeathTanks(1);
+        if (isDead)
+        {
+            return;
+        }
+
+        isDead = true;
+        StateGameplay.Instance.RegisterTankKill();
         Destroy(gameObject);
     }
 }
