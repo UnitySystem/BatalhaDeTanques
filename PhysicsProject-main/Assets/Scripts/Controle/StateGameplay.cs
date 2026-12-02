@@ -49,7 +49,7 @@ public class StateGameplay : MonoBehaviour
         }
 
         playerDeaths++;
-        FinishMatch("Derrota");
+        FinishMatch("CenaDerrota");
     }
 
     private async void FinishMatch(string resultScene)

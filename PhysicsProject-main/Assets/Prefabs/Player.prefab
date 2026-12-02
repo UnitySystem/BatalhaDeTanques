@@ -411,11 +411,11 @@ MonoBehaviour:
   speed: 10
   rotationSpeed: 100
   invertRotationWhenBackingUp: 1
-  moveAction: {fileID: -1680190386980627800, guid: 0d6514a974fb09041a3655243629d38a,
+  moveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b,
     type: 3}
-  rotateUp: {fileID: -6363826935423224169, guid: 0d6514a974fb09041a3655243629d38a,
+  rotateUp: {fileID: 1156013172532640537, guid: 052faaac586de48259a63d0c4782560b,
     type: 3}
-  rotateDown: {fileID: 1781555164194001046, guid: 0d6514a974fb09041a3655243629d38a,
+  rotateDown: {fileID: 9066939461300196515, guid: 052faaac586de48259a63d0c4782560b,
     type: 3}
   cannon: {fileID: 619661675295941844}
   bulletSpawn: {fileID: 287555484940650545}

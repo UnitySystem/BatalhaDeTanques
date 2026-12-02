@@ -14,8 +14,29 @@ public class EnemyHealth : MonoBehaviour
 
     private void Start()
     {
+        FindHealthBar("Enemy");
         currentHealth = maxHealth;
         UpdateHealthBar();
+    }
+
+    private void FindHealthBar(string tag)
+    {
+        if (healthBarFill != null)
+        {
+            return;
+        }
+
+        GameObject[] taggedObjects = GameObject.FindGameObjectsWithTag(tag);
+        foreach (GameObject taggedObject in taggedObjects)
+        {
+            healthBarFill = taggedObject.GetComponent<Image>();
+            if (healthBarFill != null)
+            {
+                return;
+            }
+        }
+
+        Debug.LogWarning($"No health bar Image found with the '{tag}' tag.", this);
     }
 
     public void TakeDamage(float amount)

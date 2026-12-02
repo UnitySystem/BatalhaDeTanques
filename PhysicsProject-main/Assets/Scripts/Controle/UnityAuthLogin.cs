@@ -9,15 +9,27 @@ using UnityEngine.SceneManagement;
 public class UnityAuthLogin : MonoBehaviour
 {
     [Header("Campos da tela")]
-    [SerializeField] private TMP_InputField usernameInput;
-    [SerializeField] private TMP_InputField passwordInput;
     [SerializeField] private TMP_InputField nicknameInput;
+    [SerializeField] private TMP_InputField passwordInput;
+    [SerializeField] private TMP_InputField confirmPasswordInput;
     [SerializeField] private TMP_Text statusText;
 
     [Header("Cena")]
     [SerializeField] private string gameplaySceneName = "Gameplay";
+    [SerializeField] private string createAccountSceneName = "CenaMenuCriarConta";
+    [SerializeField] private string initialSceneName = "CenaMenuInicial";
 
     private bool isBusy;
+
+    public void OpenCreateAccountScene()
+    {
+        SceneManager.LoadScene(createAccountSceneName);
+    }
+
+    public void CancelCreateAccount()
+    {
+        SceneManager.LoadScene(initialSceneName);
+    }
 
     public async void SignInAsGuest()
     {
@@ -28,39 +40,50 @@ public class UnityAuthLogin : MonoBehaviour
         });
     }
 
-    public async void SignInWithUsernameAndPassword()
+    public async void SignInWithNicknameAndPassword()
     {
-        if (!TryGetCredentials(out string username, out string password))
+        if (!TryGetCredentials(out string nickname, out string password))
         {
             return;
         }
 
         await RunAuthenticationAsync(() =>
-            AuthenticationService.Instance.SignInWithUsernamePasswordAsync(username, password));
+            AuthenticationService.Instance.SignInWithUsernamePasswordAsync(nickname, password));
     }
 
-    public async void SignUpWithUsernameAndPassword()
+    public async void SignUpWithNicknameAndPassword()
     {
-        if (!TryGetCredentials(out string username, out string password))
+        if (!TryGetCredentials(out string nickname, out string password))
         {
             return;
         }
 
-        if (nicknameInput == null || string.IsNullOrWhiteSpace(nicknameInput.text))
+        if (confirmPasswordInput == null)
         {
-            SetStatus("Informe um apelido para criar a conta.");
+            SetStatus("Configure o campo de confirmação de senha no Inspector.");
             return;
         }
 
-        string nickname = nicknameInput.text.Trim();
+        if (password != confirmPasswordInput.text)
+        {
+            SetStatus("A confirmação da senha não corresponde.");
+            return;
+        }
+
+        if (!IsPasswordValid(password))
+        {
+            SetStatus("A senha deve ter 8 a 30 caracteres e incluir letra maiúscula, letra minúscula, número e símbolo.");
+            return;
+        }
+
         await RunAuthenticationAsync(async () =>
         {
-            await AuthenticationService.Instance.SignUpWithUsernamePasswordAsync(username, password);
+            await AuthenticationService.Instance.SignUpWithUsernamePasswordAsync(nickname, password);
             await AuthenticationService.Instance.UpdatePlayerNameAsync(nickname);
-        });
+        }, initialSceneName);
     }
 
-    private async Task RunAuthenticationAsync(Func<Task> authenticationAction)
+    private async Task RunAuthenticationAsync(Func<Task> authenticationAction, string successSceneName = null)
     {
         if (isBusy)
         {
@@ -77,15 +100,17 @@ public class UnityAuthLogin : MonoBehaviour
                 await UnityServices.InitializeAsync();
             }
 
+            IAuthenticationService authentication = AuthenticationService.Instance;
+            if (authentication.IsSignedIn)
+            {
+                authentication.SignOut(true);
+            }
+
             await authenticationAction();
 
-            IAuthenticationService authentication = AuthenticationService.Instance;
-            string nickname = string.IsNullOrWhiteSpace(authentication.PlayerName)
-                ? "não definido"
-                : authentication.PlayerName;
-
-            SetStatus($"Login concluído: {nickname} | ID: {authentication.PlayerId}");
-            SceneManager.LoadScene(gameplaySceneName);
+            authentication = AuthenticationService.Instance;
+            SetStatus($"Login concluído | ID: {authentication.PlayerId}");
+            SceneManager.LoadScene(successSceneName ?? gameplaySceneName);
         }
         catch (AuthenticationException exception)
         {
@@ -114,23 +139,58 @@ public class UnityAuthLogin : MonoBehaviour
         }
     }
 
-    private bool TryGetCredentials(out string username, out string password)
+    private static bool IsPasswordValid(string password)
     {
-        username = string.Empty;
-        password = string.Empty;
-
-        if (usernameInput == null || passwordInput == null)
+        if (password.Length < 8 || password.Length > 30)
         {
-            SetStatus("Configure os campos de usuário e senha no Inspector.");
             return false;
         }
 
-        username = usernameInput.text.Trim();
+        bool hasUppercase = false;
+        bool hasLowercase = false;
+        bool hasDigit = false;
+        bool hasSymbol = false;
+
+        foreach (char character in password)
+        {
+            if (char.IsUpper(character))
+            {
+                hasUppercase = true;
+            }
+            else if (char.IsLower(character))
+            {
+                hasLowercase = true;
+            }
+            else if (char.IsDigit(character))
+            {
+                hasDigit = true;
+            }
+            else if (!char.IsWhiteSpace(character))
+            {
+                hasSymbol = true;
+            }
+        }
+
+        return hasUppercase && hasLowercase && hasDigit && hasSymbol;
+    }
+
+    private bool TryGetCredentials(out string nickname, out string password)
+    {
+        nickname = string.Empty;
+        password = string.Empty;
+
+        if (nicknameInput == null || passwordInput == null)
+        {
+            SetStatus("Configure os campos de nickname e senha no Inspector.");
+            return false;
+        }
+
+        nickname = nicknameInput.text.Trim();
         password = passwordInput.text;
 
-        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        if (string.IsNullOrWhiteSpace(nickname) || string.IsNullOrWhiteSpace(password))
         {
-            SetStatus("Preencha usuário e senha.");
+            SetStatus("Preencha nickname e senha.");
             return false;
         }
 

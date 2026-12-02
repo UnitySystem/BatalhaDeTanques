@@ -379,7 +379,7 @@ GameObject:
   - component: {fileID: 59008893}
   m_Layer: 5
   m_Name: Payer
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -493,7 +493,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20457394b3b422046b4ceb65f580e7d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateGameplay
-  SceneName: Resultado
+  killsLeaderboardId: tank-kills
+  deathsLeaderboardId: tank-deaths
+  SceneName: CenaVitoria
 --- !u!1 &96854195
 GameObject:
   m_ObjectHideFlags: 0
@@ -2885,20 +2887,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 406010078}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &417430309
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
-  m_Name: Player/Move
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
-  m_Asset: {fileID: -944628639613478452, guid: 0d6514a974fb09041a3655243629d38a, type: 3}
-  m_ActionId: 351f2ccd-1f9f-44bf-9bec-d62ac5c5f408
 --- !u!1 &424602760
 GameObject:
   m_ObjectHideFlags: 0
@@ -8108,7 +8096,7 @@ GameObject:
   - component: {fileID: 1048251054}
   m_Layer: 5
   m_Name: Enemy (1)
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -11958,7 +11946,7 @@ GameObject:
   - component: {fileID: 1561234551}
   m_Layer: 5
   m_Name: Enemy (2)
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13725,7 +13713,7 @@ GameObject:
   - component: {fileID: 1837296660}
   m_Layer: 5
   m_Name: Enemy (3)
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -15794,7 +15782,7 @@ GameObject:
   - component: {fileID: 2145220928}
   m_Layer: 5
   m_Name: Enemy
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16215,7 +16203,8 @@ PrefabInstance:
         type: 3}
       propertyPath: moveAction
       value: 
-      objectReference: {fileID: 417430309}
+      objectReference: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b,
+        type: 3}
     - target: {fileID: 8574574976012464939, guid: a5c9a90337be5394986b3760a41a6a28,
         type: 3}
       propertyPath: maxCannonAngle
