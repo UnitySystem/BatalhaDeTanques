@@ -17,15 +17,19 @@ public class StateGameplay : MonoBehaviour
     private int playerDeaths;
     private bool isFinishingMatch;
 
+    public static int LastMatchScore { get; private set; }
+
     private void Awake()
     {
+        LastMatchScore = 0;
+
         if(Instance == null)
         {
             Instance = this;
         }
     }
 
-    public string SceneName = "Resultado";
+    public string SceneName = "CenaVitoria";
 
     public void RegisterTankKill()
     {
@@ -60,6 +64,7 @@ public class StateGameplay : MonoBehaviour
         }
 
         isFinishingMatch = true;
+        LastMatchScore = totalTankKills;
 
         try
         {
